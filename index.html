@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小豬出售體重分界計價與育成保證試算表</title>
+  <style>
+    :root {
+      --bg-page: #f4f7f5;
+      --bg-card: #ffffff;
+      --primary: #1b5e43;
+      --primary-light: #e8f3ee;
+      --primary-border: #b7d7c8;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --accent-border: #fcd34d;
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --border-light: #cbd5e1;
+      --input-bg: #f8fafc;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+
+    /* 頁首區塊 */
+    .header {
+      background: linear-gradient(135deg, #164e37 0%, #237453 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: #d1fae5;
+      margin-top: 4px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background-color: #ffffff;
+      color: var(--primary);
+    }
+
+    button.btn-solid {
+      background-color: #f59e0b;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    button.btn-solid:hover {
+      background-color: #d97706;
+      color: #ffffff;
+    }
+
+    /* 設定卡片區 */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-step {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 14px;
+    }
+
+    .form-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-row label {
+      font-weight: 600;
+      color: var(--text-main);
+      padding-right: 8px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="number"] {
+      width: 86px;
+      padding: 5px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: right;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background-color: var(--input-bg);
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      background-color: #ffffff;
+    }
+
+    .unit {
+      font-size: 13px;
+      color: var(--text-sub);
+      min-width: 38px;
+    }
+
+    .preview-pill {
+      background-color: var(--primary-light);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    /* 推薦看板 */
+    .recommend-box {
+      background-color: var(--bg-card);
+      border: 2px solid var(--primary);
+      border-left: 8px solid var(--primary);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .recommend-main {
+      flex: 1 1 540px;
+    }
+
+    .recommend-tag {
+      display: inline-block;
+      background-color: var(--accent-light);
+      color: #92400e;
+      border: 1px solid var(--accent-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .recommend-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .recommend-desc {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .recommend-metrics {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .metric-item {
+      background-color: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 145px;
+      text-align: center;
+    }
+
+    .metric-item.highlight {
+      background-color: var(--accent-light);
+      border-color: var(--accent-border);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .metric-item.highlight .metric-val {
+      color: #b45309;
+    }
+
+    /* 表格區塊 */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background-color: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    thead tr {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    th {
+      padding: 10px 6px;
+      font-weight: 700;
+      font-size: 13.5px;
+      line-height: 1.35;
+      border-right: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    th:last-child {
+      border-right: none;
+    }
+
+    .sub-th {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 400;
+      color: #d1fae5;
+      margin-top: 2px;
+    }
+
+    td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      padding: 8px 6px;
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background-color: #f0fdf4;
+    }
+
+    tbody tr.best-row {
+      background-color: #fef9c3 !important;
+      outline: 2px solid #d97706;
+    }
+
+    td input[type="number"] {
+      width: 68px;
+      padding: 4px 5px;
+      font-size: 14px;
+      background-color: #ffffff;
+    }
+
+    .manual-tag {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #d97706;
+      margin-top: 2px;
+    }
+
+    .tier-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .tier-base {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .tier-over {
+      background-color: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      padding-right: 10px;
+    }
+
+    .bold-cell {
+      font-weight: 700;
+    }
+
+    .text-green {
+      color: #15803d;
+    }
+
+    .text-red {
+      color: #b91c1c;
+    }
+
+    .best-badge {
+      display: inline-block;
+      background-color: #d97706;
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+
+    /* 底部說明卡片 */
+    .example-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .example-box h3 {
+      font-size: 16px;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .example-box ul {
+      padding-left: 20px;
+      color: var(--text-sub);
+    }
+
+    .example-box li {
+      margin-bottom: 5px;
+    }
+
+    .example-box strong {
+      color: var(--text-main);
+    }
+
+    /* 列印時自動轉為省墨黑白排版 */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background-color: #ffffff;
+        color: #000000;
+        padding: 0;
+      }
+      .header, .card, .recommend-box, .table-wrapper, .example-box, .metric-item {
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border: 1px solid #000000 !important;
+        border-radius: 0 !important;
+      }
+      .header p, .sub-th, .metric-label, .recommend-desc, .example-box ul {
+        color: #000000 !important;
+      }
+      thead tr, th {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+      }
+      td {
+        border: 1px solid #000000 !important;
+      }
+      .btn-group, .manual-tag {
+        display: none !important;
+      }
+      td input[type="number"], .settings-grid input[type="number"] {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        width: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頁首 -->
+    <div class="header">
+      <div>
+        <h1>小豬出售體重分界計價與育成保證試算表</h1>
+        <p>改採「秤重分界」平滑計價（40 公斤以下基本增重計價、超過 40 公斤部分每公斤加價 90 元），消除價格斷層並自動推薦最佳出貨時機</p>
+      </div>
+      <div class="btn-group">
+        <button type="button" onclick="syncBuyerSurvFromMort()">依死亡率重算客人存活率</button>
+        <button type="button" onclick="resetDefaults()">恢復預設值</button>
+        <button type="button" onclick="exportCSV()">匯出 Excel (CSV)</button>
+        <button type="button" class="btn-solid" onclick="window.print()">列印 / 存成 PDF</button>
+      </div>
+    </div>
+
+    <!-- 上方設定區 -->
+    <div class="settings-grid">
+      <!-- 區塊1：40公斤以下計價 -->
+      <div class="card">
+        <div class="card-title"><span class="badge-step">1</span> 40 公斤以下（含）計價規則</div>
+        <div class="form-row">
+          <label for="cutoffWeight">體重分界點</label>
+          <div class="input-wrap">
+            <input type="number" id="cutoffWeight" value="40" step="1" min="15" max="80" oninput="recalculate()" />
+            <span class="unit">公斤</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="baseWeight">基本起跳體重</label>
+          <div class="input-wrap">
+            <input type="number" id="baseWeight" value="10" step="0.5" min="1" oninput="recalculate()" />
+            <span class="unit">公斤</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="basePrice">10 公斤基本費用</label>
+          <div class="input-wrap">
+            <input type="number" id="basePrice" value="3300" step="100" min="0" oninput="recalculate()" />
+            <span class="unit">元/隻</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="extraPricePerKg">10～40 公斤每公斤加價</label>
+          <div class="input-wrap">
+            <input type="number" id="extraPricePerKg" value="85" step="1" min="0" oninput="recalculate()" />
+            <span class="unit">元/kg</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 區塊2：超過40公斤與育種成本 -->
+      <div class="card">
+        <div class="card-title"><span class="badge-step">2</span> 超過 40 公斤加價與育種成本</div>
+        <div class="form-row">
+          <label for="overPricePerKg">超過 40 公斤部分每公斤加價</label>
+          <div class="input-wrap">
+            <input type="number" id="overPricePerKg" value="90" step="1" min="0" oninput="recalculate()" />
+            <span class="unit">元/kg</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="breedingCost">每隻固定育種成本</label>
+          <div class="input-wrap">
+            <input type="number" id="breedingCost" value="6400" step="100" min="0" oninput="recalculate()" />
+            <span class="unit">元/隻</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>剛好 40 公斤時售價試算</label>
+          <div class="input-wrap">
+            <span class="preview-pill" id="cutoffPriceDisplay">$12,250 元</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="batchSize">試算批次基準頭數</label>
+          <div class="input-wrap">
+            <input type="number" id="batchSize" value="100" step="10" min="10" oninput="recalculate()" />
+            <span class="unit">隻</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 區塊3：36週保證與後期死亡率 -->
+      <div class="card">
+        <div class="card-title"><span class="badge-step">3</span> 36 週保證條件與後期損耗</div>
+        <div class="form-row">
+          <label for="guaranteeRate">保證最低存活率（免賠門檻）</label>
+          <div class="input-wrap">
+            <input type="number" id="guaranteeRate" value="90" step="1" min="50" max="100" oninput="recalculate()" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="refundRatio">超過死亡扣打的退費比例</label>
+          <div class="input-wrap">
+            <input type="number" id="refundRatio" value="100" step="5" min="0" max="100" oninput="recalculate()" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="lateMortality">第 19～36 週合計死亡率</label>
+          <div class="input-wrap">
+            <input type="number" id="lateMortality" value="2.5" step="0.1" min="0" max="50" oninput="onMortParamChange()" />
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>客人免賠死亡扣打</label>
+          <div class="input-wrap">
+            <span class="preview-pill" id="allowLossDisplay">10 % 以內</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 最推薦出售週齡大看板 -->
+    <div class="recommend-box" id="recommendBox">
+      <div class="recommend-main">
+        <div class="recommend-tag">★ 系統自動推薦最佳出售時機</div>
+        <div class="recommend-title" id="recTitle">計算中...</div>
+        <div class="recommend-desc" id="recDesc">請調整下方各週死亡率、客人存活率或體重數據</div>
+      </div>
+      <div class="recommend-metrics">
+        <div class="metric-item">
+          <div class="metric-label">客人養到 36 週存活率</div>
+          <div class="metric-val" id="recBuyerSurv">-</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">每賣 100 隻要退幾隻</div>
+          <div class="metric-val" id="recRefundHeads">-</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-label">扣掉成本與退費每隻實賺</div>
+          <div class="metric-val" id="recNetPerPig">-</div>
+        </div>
+        <div class="metric-item highlight">
+          <div class="metric-label">整批 100 隻總共實賺</div>
+          <div class="metric-val" id="recBatchNet">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主試算表格 -->
+    <div class="table-wrapper">
+      <table id="calcTable">
+        <thead>
+          <tr>
+            <th style="width: 82px;">出售週齡<span class="sub-th">(週)</span></th>
+            <th style="width: 88px;">本週預估<br/>死亡率<span class="sub-th">(% / 可改)</span></th>
+            <th style="width: 96px;">預估體重<span class="sub-th">(公斤/可改)</span></th>
+            <th style="width: 115px;">每隻出售價格<span class="sub-th">(依體重平滑計價)</span></th>
+            <th style="width: 95px;">自己留著養<br/>的存活率<span class="sub-th">(自動推算)</span></th>
+            <th style="width: 112px;">客人養到36週<br/>的存活率<span class="sub-th">(% / 可手動改)</span></th>
+            <th style="width: 105px;">每賣 100 隻<br/>要退幾隻的錢<span class="sub-th">(隻)</span></th>
+            <th style="width: 110px;">每賣 100 隻<br/>總共要退多少<span class="sub-th">(元)</span></th>
+            <th style="width: 105px;">平均每隻<br/>被扣的賠償金<span class="sub-th">(元/隻)</span></th>
+            <th style="width: 105px;">養到這週花的<br/>飼料藥品錢<span class="sub-th">(元/可改)</span></th>
+            <th style="width: 110px;">扣掉退費和成本<br/>每隻實賺<span class="sub-th">(元/隻)</span></th>
+            <th style="width: 132px;">每 100 隻斷奶豬<br/>總共實賺<span class="sub-th">(元)</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- 由 JavaScript 動態產生 -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 白話規則說明 -->
+    <div class="example-box">
+      <h3>體重分界計價與退費計算說明</h3>
+      <ul>
+        <li><strong>40 公斤以下（含 40 kg）計價：</strong>基本費 $3,300 元 + 超過 10 公斤部分每公斤 $85 元 + 育種成本 $6,400 元。剛好 <strong>40 公斤時售價為 $12,250 元</strong>。</li>
+        <li><strong>超過 40 公斤部分平滑加價：</strong>以 40 公斤的 $12,250 元為基礎，多出來的重量每公斤加價 $90 元（例如 <strong>42 公斤 = $12,250 + 2 × $90 = $12,430 元</strong>），體重越大售價越合理，不會發生養越大隻反而賣越便宜的情況。</li>
+        <li><strong>退費計算方式：</strong>保證存活率 90% 代表容許死 10%（買 100 隻死 10 隻以內免賠）；若客人養到 36 週存活率 82%（死 18 隻），多死 8 隻，賣方就退還這 8 隻當初購買的售價。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const defaultWeeksData = [
+      { week: 7,  weeklyMort: 2.0, weight: 15.0, raiseCost: 450,  buyerSurv: 81.9, manualBuyerSurv: false },
+      { week: 8,  weeklyMort: 3.0, weight: 18.5, raiseCost: 750,  buyerSurv: 84.4, manualBuyerSurv: false },
+      { week: 9,  weeklyMort: 3.5, weight: 22.5, raiseCost: 1100, buyerSurv: 87.5, manualBuyerSurv: false },
+      { week: 10, weeklyMort: 3.0, weight: 27.0, raiseCost: 1500, buyerSurv: 90.2, manualBuyerSurv: false },
+      { week: 11, weeklyMort: 2.5, weight: 31.5, raiseCost: 1950, buyerSurv: 92.5, manualBuyerSurv: false },
+      { week: 12, weeklyMort: 2.0, weight: 36.0, raiseCost: 2450, buyerSurv: 94.4, manualBuyerSurv: false },
+      { week: 13, weeklyMort: 0.8, weight: 40.0, raiseCost: 3000, buyerSurv: 95.1, manualBuyerSurv: false },
+      { week: 14, weeklyMort: 0.6, weight: 45.0, raiseCost: 3600, buyerSurv: 95.7, manualBuyerSurv: false },
+      { week: 15, weeklyMort: 0.5, weight: 50.5, raiseCost: 4250, buyerSurv: 96.2, manualBuyerSurv: false },
+      { week: 16, weeklyMort: 0.4, weight: 56.5, raiseCost: 4950, buyerSurv: 96.6, manualBuyerSurv: false },
+      { week: 17, weeklyMort: 0.4, weight: 62.5, raiseCost: 5700, buyerSurv: 97.0, manualBuyerSurv: false },
+      { week: 18, weeklyMort: 0.3, weight: 68.5, raiseCost: 6500, buyerSurv: 97.5, manualBuyerSurv: false }
+    ];
+
+    let rowsData = JSON.parse(JSON.stringify(defaultWeeksData));
+
+    function calcAutoBuyerSurv(index) {
+      const lateMortality = parseFloat(document.getElementById("lateMortality").value) || 0;
+      let buyerSurvProb = 1.0;
+      for (let k = index + 1; k < rowsData.length; k++) {
+        const m = Math.min(100, Math.max(0, rowsData[k].weeklyMort)) / 100;
+        buyerSurvProb *= (1 - m);
+      }
+      const lateM = Math.min(100, Math.max(0, lateMortality)) / 100;
+      buyerSurvProb *= (1 - lateM);
+      return parseFloat((buyerSurvProb * 100).toFixed(1));
+    }
+
+    function initTable() {
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+
+      rowsData.forEach((row, index) => {
+        if (!row.manualBuyerSurv) {
+          row.buyerSurv = calcAutoBuyerSurv(index);
+        }
+
+        const tr = document.createElement("tr");
+        tr.id = `row-${index}`;
+        tr.innerHTML = `
+          <td class="bold-cell">
+            第 ${row.week} 週
+            <div id="badge-${index}"></div>
+          </td>
+          <td>
+            <input type="number" step="0.1" min="0" max="50" value="${row.weeklyMort}" 
+              onchange="updateRow(${index}, 'weeklyMort', this.value)" />
+          </td>
+          <td>
+            <input type="number" step="0.5" min="1" value="${row.weight}" 
+              onchange="updateRow(${index}, 'weight', this.value)" />
+            <div id="tierBadge-${index}"></div>
+          </td>
+          <td class="num bold-cell" id="price-${index}">-</td>
+          <td class="num" id="sellerSurv-${index}">-</td>
+          <td>
+            <input type="number" step="0.1" min="0" max="100" id="buyerSurvInput-${index}" value="${row.buyerSurv}" 
+              onchange="updateBuyerSurvManual(${index}, this.value)" />
+            <span class="manual-tag" id="manualTag-${index}">${row.manualBuyerSurv ? "(手動設定)" : ""}</span>
+          </td>
+          <td class="num bold-cell" id="refundHeads-${index}">-</td>
+          <td class="num" id="refundTotal100-${index}">-</td>
+          <td class="num" id="refundPerPig-${index}">-</td>
+          <td>
+            <input type="number" step="50" min="0" value="${row.raiseCost}" 
+              onchange="updateRow(${index}, 'raiseCost', this.value)" />
+          </td>
+          <td class="num bold-cell text-green" id="netPerPig-${index}">-</td>
+          <td class="num bold-cell text-green" id="batchTotalNet-${index}">-</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      recalculate();
+    }
+
+    function updateRow(index, field, val) {
+      const num = parseFloat(val);
+      rowsData[index][field] = isNaN(num) ? 0 : num;
+
+      if (field === "weeklyMort") {
+        onMortParamChange();
+      } else {
+        recalculate();
+      }
+    }
+
+    function onMortParamChange() {
+      rowsData.forEach((row, idx) => {
+        if (!row.manualBuyerSurv) {
+          row.buyerSurv = calcAutoBuyerSurv(idx);
+          const inputEl = document.getElementById(`buyerSurvInput-${idx}`);
+          if (inputEl) inputEl.value = row.buyerSurv;
+        }
+      });
+      recalculate();
+    }
+
+    function updateBuyerSurvManual(index, val) {
+      const num = parseFloat(val);
+      rowsData[index].buyerSurv = isNaN(num) ? 0 : Math.min(100, Math.max(0, num));
+      rowsData[index].manualBuyerSurv = true;
+      const tagEl = document.getElementById(`manualTag-${index}`);
+      if (tagEl) tagEl.textContent = "(手動設定)";
+      recalculate();
+    }
+
+    function syncBuyerSurvFromMort() {
+      rowsData.forEach((row, idx) => {
+        row.manualBuyerSurv = false;
+        row.buyerSurv = calcAutoBuyerSurv(idx);
+        const inputEl = document.getElementById(`buyerSurvInput-${idx}`);
+        const tagEl = document.getElementById(`manualTag-${idx}`);
+        if (inputEl) inputEl.value = row.buyerSurv;
+        if (tagEl) tagEl.textContent = "";
+      });
+      recalculate();
+    }
+
+    function resetDefaults() {
+      document.getElementById("cutoffWeight").value = 40;
+      document.getElementById("baseWeight").value = 10;
+      document.getElementById("basePrice").value = 3300;
+      document.getElementById("extraPricePerKg").value = 85;
+      document.getElementById("overPricePerKg").value = 90;
+      document.getElementById("breedingCost").value = 6400;
+      document.getElementById("batchSize").value = 100;
+      document.getElementById("guaranteeRate").value = 90;
+      document.getElementById("refundRatio").value = 100;
+      document.getElementById("lateMortality").value = 2.5;
+
+      rowsData = JSON.parse(JSON.stringify(defaultWeeksData));
+      initTable();
+    }
+
+    function formatMoney(num) {
+      return Math.round(num).toLocaleString("zh-TW");
+    }
+
+    function recalculate() {
+      const cutoffWeight = parseFloat(document.getElementById("cutoffWeight").value) || 40;
+      const baseWeight = parseFloat(document.getElementById("baseWeight").value) || 10;
+      const basePrice = parseFloat(document.getElementById("basePrice").value) || 0;
+      const extraPricePerKg = parseFloat(document.getElementById("extraPricePerKg").value) || 0;
+      const overPricePerKg = parseFloat(document.getElementById("overPricePerKg").value) || 0;
+      const breedingCost = parseFloat(document.getElementById("breedingCost").value) || 0;
+      const batchSize = parseFloat(document.getElementById("batchSize").value) || 100;
+      const guaranteeRate = parseFloat(document.getElementById("guaranteeRate").value) || 90;
+      const refundRatio = (parseFloat(document.getElementById("refundRatio").value) || 100) / 100;
+
+      // 計算剛好達分界體重（40公斤）時的基準售價
+      const cutoffBaseSpan = Math.max(0, cutoffWeight - baseWeight);
+      const priceAtCutoffWeight = basePrice + cutoffBaseSpan * extraPricePerKg + breedingCost;
+
+      document.getElementById("cutoffPriceDisplay").textContent = `$${formatMoney(priceAtCutoffWeight)} 元`;
+      const allowLoss = Math.max(0, 100 - guaranteeRate);
+      document.getElementById("allowLossDisplay").textContent = `${allowLoss.toFixed(1).replace(/\.0$/, "")} % 以內`;
+
+      let bestIndex = 0;
+      let maxBatchProfit = -Infinity;
+
+      const results = rowsData.map((row, index) => {
+        // 1. 計算「自己留著養到本週結束」的存活率 (%)
+        let sellerSurvProb = 1.0;
+        for (let j = 0; j <= index; j++) {
+          const m = Math.min(100, Math.max(0, rowsData[j].weeklyMort)) / 100;
+          sellerSurvProb *= (1 - m);
+        }
+        const sellerSurvPct = sellerSurvProb * 100;
+
+        // 2. 取得「客人養到 36 週的存活率 (%)」
+        const buyerSurvPct = row.buyerSurv;
+
+        // 3. 依體重分界平滑計價
+        let sellPrice = 0;
+        let isOverCutoff = false;
+        if (row.weight <= cutoffWeight) {
+          const extraKg = Math.max(0, row.weight - baseWeight);
+          sellPrice = basePrice + extraKg * extraPricePerKg + breedingCost;
+        } else {
+          isOverCutoff = true;
+          const overKg = row.weight - cutoffWeight;
+          sellPrice = priceAtCutoffWeight + overKg * overPricePerKg;
+        }
+
+        // 4. 計算超過保證門檻的賠償
+        const excessLossRate = Math.max(0, (guaranteeRate - buyerSurvPct) / 100);
+        const refundHeadsPer100 = excessLossRate * 100 * refundRatio;
+        const refundTotalPer100 = refundHeadsPer100 * sellPrice;
+        const refundPerPig = sellPrice * excessLossRate * refundRatio;
+
+        // 5. 扣掉退費和成本，每隻實賺
+        const netPerPig = sellPrice - refundPerPig - row.raiseCost;
+
+        // 6. 每 batchSize 隻斷奶豬總共實賺
+        const sellableHeads = batchSize * sellerSurvProb;
+        const batchTotalNet = sellableHeads * netPerPig;
+
+        if (batchTotalNet > maxBatchProfit) {
+          maxBatchProfit = batchTotalNet;
+          bestIndex = index;
+        }
+
+        return {
+          sellerSurvPct,
+          buyerSurvPct,
+          sellPrice,
+          isOverCutoff,
+          refundHeadsPer100,
+          refundTotalPer100,
+          refundPerPig,
+          netPerPig,
+          batchTotalNet
+        };
+      });
+
+      // 更新表格顯示
+      results.forEach((res, index) => {
+        const badgeEl = document.getElementById(`badge-${index}`);
+        const tierEl = document.getElementById(`tierBadge-${index}`);
+        const trEl = document.getElementById(`row-${index}`);
+
+        if (index === bestIndex) {
+          badgeEl.innerHTML = `<span class="best-badge">★ 最推薦出售</span>`;
+          trEl.classList.add("best-row");
+        } else {
+          badgeEl.innerHTML = "";
+          trEl.classList.remove("best-row");
+        }
+
+        if (res.isOverCutoff) {
+          tierEl.innerHTML = `<span class="tier-badge tier-over">超${cutoffWeight}kg加價</span>`;
+        } else {
+          tierEl.innerHTML = `<span class="tier-badge tier-base">${cutoffWeight}kg內計價</span>`;
+        }
+
+        document.getElementById(`price-${index}`).textContent = `$${formatMoney(res.sellPrice)}`;
+        document.getElementById(`sellerSurv-${index}`).textContent = `${res.sellerSurvPct.toFixed(1)}%`;
+
+        const refundHeadsEl = document.getElementById(`refundHeads-${index}`);
+        if (res.refundHeadsPer100 > 0.05) {
+          refundHeadsEl.textContent = `${res.refundHeadsPer100.toFixed(1).replace(/\.0$/, "")} 隻`;
+          refundHeadsEl.className = "num bold-cell text-red";
+        } else {
+          refundHeadsEl.textContent = "0 隻 (免賠)";
+          refundHeadsEl.className = "num bold-cell text-green";
+        }
+
+        document.getElementById(`refundTotal100-${index}`).textContent =
+          res.refundTotalPer100 > 5 ? `$${formatMoney(res.refundTotalPer100)}` : "$0";
+
+        document.getElementById(`refundPerPig-${index}`).textContent =
+          res.refundPerPig > 1 ? `$${formatMoney(res.refundPerPig)}` : "$0";
+
+        document.getElementById(`netPerPig-${index}`).textContent = `$${formatMoney(res.netPerPig)}`;
+        document.getElementById(`batchTotalNet-${index}`).textContent = `$${formatMoney(res.batchTotalNet)}`;
+      });
+
+      // 更新最推薦出售週齡大看板
+      const bestRow = rowsData[bestIndex];
+      const bestRes = results[bestIndex];
+
+      document.getElementById("recTitle").textContent =
+        `建議在「第 ${bestRow.week} 週齡」（預估體重 ${bestRow.weight} 公斤）出售最划算！`;
+      document.getElementById("recDesc").textContent =
+        `採用「${cutoffWeight} 公斤分界平滑計價」，此時每隻售價 $${formatMoney(bestRes.sellPrice)} 元，自己場內存活率 ${bestRes.sellerSurvPct.toFixed(1)}%，客人養到 36 週存活率 ${bestRes.buyerSurvPct.toFixed(1)}%。`;
+
+      document.getElementById("recBuyerSurv").textContent = `${bestRes.buyerSurvPct.toFixed(1)}%`;
+      document.getElementById("recRefundHeads").textContent =
+        bestRes.refundHeadsPer100 > 0.05
+          ? `${bestRes.refundHeadsPer100.toFixed(1).replace(/\.0$/, "")} 隻`
+          : "0 隻 (免賠)";
+      document.getElementById("recNetPerPig").textContent = `$${formatMoney(bestRes.netPerPig)}`;
+      document.getElementById("recBatchNet").textContent = `$${formatMoney(bestRes.batchTotalNet)}`;
+    }
+
+    function exportCSV() {
+      const headers = [
+        "出售週齡(週)",
+        "本週預估死亡率(%)",
+        "預估體重(公斤)",
+        "每隻出售價格(元)",
+        "自己留著養的存活率(%)",
+        "客人養到36週的存活率(%)",
+        "每賣100隻要退幾隻的錢(隻)",
+        "每賣100隻總共要退多少(元)",
+        "平均每隻被扣的賠償金(元)",
+        "養到這週花的飼料藥品錢(元)",
+        "扣掉退費和成本每隻實賺(元)",
+        "每100隻斷奶豬總共實賺(元)"
+      ];
+
+      let csvContent = "\uFEFF" + headers.join(",") + "\n";
+
+      rowsData.forEach((row, index) => {
+        const price = document.getElementById(`price-${index}`).textContent.replace(/[$,]/g, "");
+        const sellerSurv = document.getElementById(`sellerSurv-${index}`).textContent.replace("%", "");
+        const heads = document.getElementById(`refundHeads-${index}`).textContent.replace(" (免賠)", "").replace(" 隻", "");
+        const total100 = document.getElementById(`refundTotal100-${index}`).textContent.replace(/[$,]/g, "");
+        const perPig = document.getElementById(`refundPerPig-${index}`).textContent.replace(/[$,]/g, "");
+        const netPig = document.getElementById(`netPerPig-${index}`).textContent.replace(/[$,]/g, "");
+        const batchNet = document.getElementById(`batchTotalNet-${index}`).textContent.replace(/[$,]/g, "");
+
+        const line = [
+          row.week,
+          row.weeklyMort,
+          row.weight,
+          price,
+          sellerSurv,
+          row.buyerSurv,
+          heads,
+          total100,
+          perPig,
+          row.raiseCost,
+          netPig,
+          batchNet
+        ].join(",");
+
+        csvContent += line + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute("download", "小豬出售體重分界計價與育成保證試算表.csv");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    window.onload = initTable;
+  </script>
+</body>
+</html>
